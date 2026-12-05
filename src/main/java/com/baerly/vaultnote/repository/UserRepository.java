@@ -22,7 +22,7 @@ public class UserRepository {
 	}
 
 	public boolean existsByName(String username) {
-		String sql = "SELECT username FROM Users WHERE Username = ?";
+		String sql = "SELECT Username FROM Users WHERE Username = ?";
 		Integer count = template.queryForObject(sql, Integer.class, username);
 		return count != null && count > 0;
 	}
@@ -34,12 +34,12 @@ public class UserRepository {
 
 	public List<Map<String, Object>> findById(String Id) {
 		String sql = "SELECT Id, Username, Bio, Role FROM Users WHERE Id = ?";
-		return template.queryForList(sql, id);
+		return template.queryForList(sql, Id);
 	}
 
 	public void updateBio(String id, String bio) {
 		String sql = "UPDATE Users SET Bio = ?";
-		template.update(sql, bio ? "" : bio, id);
+		template.update(sql, bio == null ? "" : bio, id);
 	}
 
 }
