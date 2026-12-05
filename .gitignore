@@ -37,6 +37,7 @@ buildNumber.properties
 *.iws
 *.ipr
 .idea_modules/
+.env
 
 # IDE - Eclipse
 .classpath
