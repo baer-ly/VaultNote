@@ -12,11 +12,15 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    env:
-      # Dev-only secret; tests run against in-memory H2, so no services needed.
-      JWT_SECRET: Cw/fMY//1Xfze8M/342Fmy0Dt5LXnsf8UVkxpyY2QvGSepfjExEPNOeT/h10sXbkrETw3g1igXcBQmawoJVd0w==
     steps:
       - uses: actions/checkout@v4
+
+      # Throwaway signing key, generated per run. Nothing is stored in the repo.
+      - name: Generate JWT secret
+        run: |
+          secret=$(openssl rand -base64 64 | tr -d '\n')
+          echo "::add-mask::$secret"
+          echo "JWT_SECRET=$secret" >> "$GITHUB_ENV"
 
       - uses: actions/setup-java@v4
         with:
