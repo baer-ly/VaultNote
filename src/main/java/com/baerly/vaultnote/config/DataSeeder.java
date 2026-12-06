@@ -27,8 +27,8 @@ public class DataSeeder {
 //		Creating the database tables
 		jdbcTemplate.execute("""
 					CREATE TABLE IF NOT EXISTS Users(
-					    Id INTEGER PRIMARY KEY,
-					    Username VARCHAR(50),
+					    Id INTEGER AUTO_INCREMENT PRIMARY KEY,
+					    Username VARCHAR(50) UNIQUE ,
 					    Password VARCHAR(50),
 					    Bio VARCHAR(255),
 					    Role VARCHAR(20)
@@ -36,29 +36,29 @@ public class DataSeeder {
 					""");
 		jdbcTemplate.execute("""
 					CREATE TABLE IF NOT EXISTS Notes(
-					    Id INTEGER PRIMARY KEY,
+					    Id INTEGER AUTO_INCREMENT PRIMARY KEY,
 					    OwnerId INTEGER,
 					    Title VARCHAR(100),
 					    Content VARCHAR(255),
-					    IsPrivate INTEGER
+					    IsPrivate BOOLEAN
 					)
 					""");
 
 		// Insert seed users (Id, Username, Password, Bio, Role)
-		jdbcTemplate.update("INSERT INTO Users VALUES (?, ?, ?, ?, ?)",
-				1, "admin", "Admin123!", "System Administrator", "ADMIN");
-		jdbcTemplate.update("INSERT INTO Users VALUES (?, ?, ?, ?, ?)",
-				2, "alice", "Alice123!", "Security Analyst", "USER");
-		jdbcTemplate.update("INSERT INTO Users VALUES (?, ?, ?, ?, ?)",
-				3, "bob", "Bob123!", "Backend Developer", "USER");
+		jdbcTemplate.update("INSERT INTO Users VALUES (?, ?, ?, ?)",
+				"admin", "Admin123!", "System Administrator", "ADMIN");
+		jdbcTemplate.update("INSERT INTO Users VALUES (?, ?, ?, ?)",
+				"alice", "Alice123!", "Security Analyst", "USER");
+		jdbcTemplate.update("INSERT INTO Users VALUES (?, ?, ?, ?)",
+				"bob", "Bob123!", "Backend Developer", "USER");
 
 		// Insert seed notes (Id, OwnerId, Title, Content, IsPrivate)
-		jdbcTemplate.update("INSERT INTO Notes VALUES (?, ?, ?, ?, ?)",
-				1, 1, "Admin Secrets", "Prod DB Password: P@ssw0rd_Pr0d!", 1);
-		jdbcTemplate.update("INSERT INTO Notes VALUES (?, ?, ?, ?, ?)",
-				2, 2, "Alice Q3 Audit", "Found IDOR in legacy billing API.", 1);
-		jdbcTemplate.update("INSERT INTO Notes VALUES (?, ?, ?, ?, ?)",
-				3, 3, "Bob Todo", "Fix SQL concatenation before release.", 0);
+		jdbcTemplate.update("INSERT INTO Notes VALUES (?, ?, ?, ?)",
+				 1, "Admin Secrets", "Prod DB Password: P@ssw0rd_Pr0d!", true);
+		jdbcTemplate.update("INSERT INTO Notes VALUES (?, ?, ?, ?)",
+				2, "Alice Q3 Audit", "Found IDOR in legacy billing API.", true);
+		jdbcTemplate.update("INSERT INTO Notes VALUES (?, ?, ?, ?)",
+				3, "Bob Todo", "Fix SQL concatenation before release.", false);
 	}
 
 
