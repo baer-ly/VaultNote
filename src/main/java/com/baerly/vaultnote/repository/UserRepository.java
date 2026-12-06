@@ -26,7 +26,7 @@ public class UserRepository {
 	}
 
 	public void createUser(String username, String password, String bio) {
-		String sql = "INSERT INTO Users(Username, Password, Bio, Role) VALUES (?, ?, ?, 'User')";
+		String sql = "INSERT INTO Users(Username, Password, Bio, Role) VALUES (?, ?, ?, 'USER')";
 		template.update(sql,username, password,bio == null ? "" : bio);
 	}
 

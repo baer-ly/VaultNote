@@ -45,20 +45,22 @@ public class DataSeeder {
 					""");
 
 		// Insert seed users (Id, Username, Password, Bio, Role)
-		jdbcTemplate.update("INSERT INTO Users VALUES (?, ?, ?, ?)",
+		jdbcTemplate.update("INSERT INTO Users (Username, Password, Bio, Role) VALUES (?, ?, ?, ?)",
 				"admin", "Admin123!", "System Administrator", "ADMIN");
-		jdbcTemplate.update("INSERT INTO Users VALUES (?, ?, ?, ?)",
+		jdbcTemplate.update("INSERT INTO Users (Username, Password, Bio, Role) VALUES (?, ?, ?, ?)",
 				"alice", "Alice123!", "Security Analyst", "USER");
-		jdbcTemplate.update("INSERT INTO Users VALUES (?, ?, ?, ?)",
+		jdbcTemplate.update("INSERT INTO Users (Username, Password, Bio, Role) VALUES (?, ?, ?, ?)",
 				"bob", "Bob123!", "Backend Developer", "USER");
 
+
 		// Insert seed notes (Id, OwnerId, Title, Content, IsPrivate)
-		jdbcTemplate.update("INSERT INTO Notes VALUES (?, ?, ?, ?)",
-				 1, "Admin Secrets", "Prod DB Password: P@ssw0rd_Pr0d!", true);
-		jdbcTemplate.update("INSERT INTO Notes VALUES (?, ?, ?, ?)",
+		jdbcTemplate.update("INSERT INTO Notes (OwnerId, Title, Content, IsPrivate) VALUES (?, ?, ?, ?)",
+				1, "Admin Secrets", "Prod DB Password: P@ssw0rd_Pr0d!", true);
+		jdbcTemplate.update("INSERT INTO Notes (OwnerId, Title, Content, IsPrivate) VALUES (?, ?, ?, ?)",
 				2, "Alice Q3 Audit", "Found IDOR in legacy billing API.", true);
-		jdbcTemplate.update("INSERT INTO Notes VALUES (?, ?, ?, ?)",
+		jdbcTemplate.update("INSERT INTO Notes (OwnerId, Title, Content, IsPrivate) VALUES (?, ?, ?, ?)",
 				3, "Bob Todo", "Fix SQL concatenation before release.", false);
+
 	}
 
 

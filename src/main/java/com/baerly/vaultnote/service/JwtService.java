@@ -25,12 +25,12 @@ public class JwtService {
 		Date now = new Date();
 		Date exp = new Date(now.getTime() + EXPIRATION_MS);
 
-		return Jwts.builder().subject(username).claim("Id",userId).claim("Role", role).issuedAt(now)
+		return Jwts.builder().subject(username).claim("id", userId).claim("role", role).issuedAt(now)
 				.expiration(exp).signWith(this.key).compact();
 	}
 
 	public Claims extractClaims(String authHeader) {
-		if (authHeader == null || !authHeader.startsWith("Bearer")){
+		if (authHeader == null || !authHeader.startsWith("Bearer ")){
 			return null;
 		}
 		try {

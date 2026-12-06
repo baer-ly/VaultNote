@@ -44,12 +44,14 @@ public class NoteController {
 			@PathVariable int id,
 			@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String auth) {
 		Claims claims = requireClaims(auth);
+		// Inside getNote:
 		Map<String, Object> note = requireNote(id);
-
-		boolean isPrivate = Boolean.TRUE.equals(note.get("ISPRIVATE"));
+		Object rawPrivate = note.get("ISPRIVATE");
+		boolean isPrivate = rawPrivate instanceof Boolean b ? b : ((Number) rawPrivate).intValue() != 0;
 		int ownerId = ((Number) note.get("OWNERID")).intValue();
-		int requesterId = claims.get("id", Integer.class);
+		int requesterId = ((Number) claims.get("id")).intValue();
 		String role = claims.get("role", String.class);
+
 
 		if (isPrivate && ownerId != requesterId && !"ADMIN".equals(role)) {
 			throw new ResponseStatusException(HttpStatus.FORBIDDEN);
