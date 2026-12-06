@@ -1,6 +1,6 @@
 package com.baerly.vaultnote.controller;
 
-import com.baerly.vaultnote.dto.NoteDto;
+import com.baerly.vaultnote.dto.NoteDtos;
 import com.baerly.vaultnote.repository.NoteRepository;
 import com.baerly.vaultnote.service.JwtService;
 import io.jsonwebtoken.Claims;
@@ -28,7 +28,7 @@ public class NoteController {
 	@PostMapping("")
 	public ResponseEntity<Void> createNote(
 			@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String auth,
-			@RequestBody NoteDto.NoteRequest req) {
+			@RequestBody NoteDtos.NoteRequest req) {
 		Claims claims = requireClaims(auth);
 		noteRepository.createNote(
 				claims.get("id", Integer.class),
@@ -61,7 +61,7 @@ public class NoteController {
 	public ResponseEntity<Void> updateNote(
 			@PathVariable int id,
 			@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String auth,
-			@RequestBody NoteDto.NoteRequest req) {
+			@RequestBody NoteDtos.NoteRequest req) {
 		requireOwnedNote(id, auth);
 		noteRepository.updateNote(id, req.title(), req.content(), req.isPrivate());
 		return ResponseEntity.ok().build();
