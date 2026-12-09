@@ -12,8 +12,9 @@ import java.nio.file.Path;
 public class DataSeeder {
 	private final JdbcTemplate jdbcTemplate;
 
-	public DataSeeder(JdbcTemplate jdbc) {
+	public DataSeeder(JdbcTemplate jdbc, PasswordEncoder passwordEncoder) {
 		this.jdbcTemplate = jdbc;
+		this.passwordEncoder = passwordEncoder;
 	}
 // The resetAndSeed is used at start up of the in memory DB
 //
@@ -46,11 +47,11 @@ public class DataSeeder {
 
 		// Insert seed users (Id, Username, Password, Bio, Role)
 		jdbcTemplate.update("INSERT INTO Users (Username, Password, Bio, Role) VALUES (?, ?, ?, ?)",
-				"admin", "Admin123!", "System Administrator", "ADMIN");
+				"admin", passwordEncoder.encode("Admin123!"), "System Administrator", "ADMIN");
 		jdbcTemplate.update("INSERT INTO Users (Username, Password, Bio, Role) VALUES (?, ?, ?, ?)",
-				"alice", "Alice123!", "Security Analyst", "USER");
+				"alice", passwordEncoder.encode("Alice123!"), "Security Analyst", "USER");
 		jdbcTemplate.update("INSERT INTO Users (Username, Password, Bio, Role) VALUES (?, ?, ?, ?)",
-				"bob", "Bob123!", "Backend Developer", "USER");
+				"bob", passwordEncoder.encode("Bob123!"), "Backend Developer", "USER");
 
 
 		// Insert seed notes (Id, OwnerId, Title, Content, IsPrivate)

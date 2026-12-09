@@ -14,10 +14,6 @@ public class UserRepository {
 		this.template=jdbcTemplate;
 	}
 
-	public List<Map<String, Object>> findByUsernameAndPassword(String username, String password) {
-		String sql = "SELECT Id, Username, Role FROM Users WHERE Username = ? AND Password = ?";
-		return template.queryForList(sql,username,password);
-	}
 
 	public boolean existsByName(String username) {
 		String sql = "SELECT COUNT(*) FROM Users WHERE Username = ?";
@@ -25,9 +21,14 @@ public class UserRepository {
 		return count != null && count > 0;
 	}
 
-	public void createUser(String username, String password, String bio) {
+	public void createUser(String username, String passwordHash, String bio) {
 		String sql = "INSERT INTO Users(Username, Password, Bio, Role) VALUES (?, ?, ?, 'USER')";
-		template.update(sql,username, password,bio == null ? "" : bio);
+		template.update(sql, username, passwordHash, bio == null ? "" : bio);
+	}
+
+	public List<Map<String, Object>> findByUsername(String username) {
+		String sql = "SELECT Id, Username, Password, Role FROM Users WHERE Username = ?";
+		return template.queryForList(sql, username);
 	}
 
 	public List<Map<String, Object>> findById(int Id) {

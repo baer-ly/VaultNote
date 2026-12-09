@@ -26,15 +26,34 @@ public class UserController {
 	}
 
 	@GetMapping("/{id}")
-	public ResponseEntity<Map<String, Object>> getUser(@PathVariable int id, @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String auth) {
-		if (jwtService.extractClaims(auth) == null){
+	public ResponseEntity<Map<String, Object>> getUser(
+			@PathVariable int id,
+			@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String auth) {
+
+		Claims claims = jwtService.extractClaims(auth);
+		if (claims == null) {
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 		}
+
+		int requesterId = claims.get("id", Integer.class);
+		String requesterRole = claims.get("role", String.class);
+		boolean isOwner = requesterId == id;
+		boolean isAdmin = "ADMIN".equals(requesterRole);
+
+		if (!isOwner && !isAdmin) {
+			return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+		}
+
 		List<Map<String, Object>> users = userRepository.findById(id);
 		if (users.isEmpty()) {
 			return ResponseEntity.notFound().build();
 		}
-		return ResponseEntity.ok(users.get(0));
+
+		Map<String, Object> user = new java.util.HashMap<>(users.get(0));
+		if (!isOwner) {
+			user.remove("ROLE");
+		}
+		return ResponseEntity.ok(user);
 	}
 
 	@PutMapping("/{id}")

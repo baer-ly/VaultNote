@@ -16,11 +16,12 @@ import java.util.Map;
 public class AuthController {
 	private final UserRepository userRepository;
 	private final JwtService jwtService;
+	private final PasswordEncoder passwordEncoder;
 
-	public AuthController(UserRepository userRepository, JwtService jwtService) {
+	public AuthController(UserRepository userRepository, JwtService jwtService, PasswordEncoder passwordEncoder) {
 		this.userRepository = userRepository;
 		this.jwtService = jwtService;
-
+		this.passwordEncoder = passwordEncoder;
 	}
 
 	@PostMapping("/register")
@@ -28,25 +29,28 @@ public class AuthController {
 		if (request.username() == null || request.username().isBlank() || request.password() == null || request.password().isBlank()) {
 			return ResponseEntity.badRequest().build();
 		}
-
 		if (userRepository.existsByName(request.username())) {
 			return ResponseEntity.status(HttpStatus.CONFLICT).build();
 		}
-		userRepository.createUser(request.username(), request.password(), request.bio());
+		String hashedPassword = passwordEncoder.encode(request.password());
+		userRepository.createUser(request.username(), hashedPassword, request.bio());
 		return ResponseEntity.status(HttpStatus.CREATED).build();
 	}
 
 	@PostMapping("/login")
 	public ResponseEntity<Map<String,String>> login(@RequestBody AuthDtos.LoginRequest req) {
-		List<Map<String, Object>> users = userRepository.findByUsernameAndPassword(req.username(), req.password());
+		List<Map<String, Object>> users = userRepository.findByUsername(req.username());
 		if (users.isEmpty()) {
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 		}
 		Map<String, Object> user = users.get(0);
-		int id = ((Number)user.get("ID")).intValue();
+		String storedHash = user.get("PASSWORD").toString();
+		if (!passwordEncoder.matches(req.password(), storedHash)) {
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+		}
+		int id = ((Number) user.get("ID")).intValue();
 		String username = user.get("USERNAME").toString();
 		String role = user.get("ROLE").toString();
-
 		String token = jwtService.generateToken(id, username, role);
 		return ResponseEntity.ok(Map.of("token", token));
 	}
